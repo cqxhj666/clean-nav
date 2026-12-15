@@ -24,7 +24,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          # 本机 lockfile 指向 npmmirror，CI 在海外，统一换回官方源
+          sed -i '' 's#https://registry.npmmirror.com#https://registry.npmjs.org#g' package-lock.json
+          npm ci
 
       - name: Build web assets
         run: npm run build
