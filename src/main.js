@@ -300,13 +300,18 @@ function renderResults() {
     .map((r, i) => {
       const p = r.plan;
       if (r.mode === 'transit') {
-        const tags = transitSummary(p)
+        const items = transitSummary(p);
+        const rideCount = items.filter((s) => s.kind === 'bus' || s.kind === 'subway').length;
+        const transferCount = Math.max(0, rideCount - 1);
+        const transferTag =
+          transferCount > 0 ? `<span class="tag tag-transfer">换乘 ${transferCount} 次</span>` : '';
+        const tags = items
           .map((s) => `<span class="tag tag-${s.kind}">${esc(s.text)}</span>`)
           .join('<span class="tag-arrow">›</span>');
         const fee = p.fee != null ? ` · ¥${p.fee}` : '';
         return `<button class="result-card" data-result="${i}">
           <div class="result-top"><span class="result-time">${formatDuration(p.cost)}</span><span class="result-meta">步行 ${formatDistance(p.walkingDistance)}${fee}</span></div>
-          <div class="result-tags">${tags}</div>
+          <div class="result-tags">${transferTag}${tags}</div>
         </button>`;
       }
       const toll = p.tolls ? ` · 过路费 ¥${p.tolls}` : '';
@@ -349,10 +354,12 @@ function renderTrip() {
     const cur = trip.stages[trip.stageIndex];
     const isSubway = cur && cur.kind === 'subway';
     const eta = p.subwayEta && p.subwayEta.byTime ? ' · 按时间估算' : '';
+    const nt = p.nextTransfer;
     prog.innerHTML = `
       <div class="prog-main">${esc(p.title)}</div>
       <div class="prog-big">还有 <b>${p.remainStops}</b> 站到 ${esc(p.targetStop || '')}${eta}</div>
       <div class="prog-row"><span>距下车站</span><b>${formatDistance(p.remainDist)}</b></div>
+      ${nt ? `<div class="prog-note prog-transfer">到站后换乘 ${esc(nt.name)}${nt.from ? '（' + esc(nt.from) + ' 上车）' : ''}</div>` : ''}
       ${isSubway ? '<div class="prog-note">地铁段：地下无 GPS 时按运行时间估算，到站后可手动点「下一段」</div>' : ''}`;
   } else {
     prog.innerHTML = `

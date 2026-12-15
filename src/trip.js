@@ -119,6 +119,50 @@ export function subwayInterval(stage) {
   return Math.max(45, interval);
 }
 
+/** 生成到站事件；调用前 trip.stageIndex 已 ++，trip.stages[trip.stageIndex] 即下一段 */
+function buildArriveEvent(trip, arrivalName) {
+  const next = trip.stages[trip.stageIndex];
+  let body = `已到达 ${arrivalName}`;
+  let speak = `已到达${arrivalName}`;
+  let transfer = false;
+  if (!next) {
+    speak = `已到达${arrivalName}，行程结束`;
+  } else if (next.kind === 'bus' || next.kind === 'subway') {
+    transfer = true;
+    body = `已到达 ${arrivalName}，请换乘 ${next.name}${next.departure ? '（' + next.departure.name + ' 上车）' : ''}`;
+    speak = `已到达${arrivalName}，请换乘${next.name}`;
+  } else if (next.kind === 'walk') {
+    let nn = null;
+    for (let j = trip.stageIndex + 1; j < trip.stages.length; j++) {
+      const s = trip.stages[j];
+      if (s.kind === 'bus' || s.kind === 'subway') {
+        nn = s;
+        break;
+      }
+    }
+    if (nn) {
+      transfer = true;
+      body = `已到达 ${arrivalName}，步行至 ${nn.departure ? nn.departure.name : '换乘站'} 换乘 ${nn.name}`;
+      speak = `已到达${arrivalName}，请步行至${nn.departure ? nn.departure.name : '换乘站'}换乘${nn.name}`;
+    } else {
+      body = `已到达 ${arrivalName}，请步行至目的地`;
+      speak = `已到达${arrivalName}，请步行至目的地`;
+    }
+  }
+  return { type: 'arrive', title: transfer ? '换乘提示' : '到站', body, speak, next, transfer };
+}
+
+/** 找到当前段之后第一个公交/地铁段（换乘目标） */
+function findNextTransfer(trip) {
+  for (let j = trip.stageIndex + 1; j < trip.stages.length; j++) {
+    const s = trip.stages[j];
+    if (s.kind === 'bus' || s.kind === 'subway') {
+      return { name: s.name, from: s.departure ? s.departure.name : '', kind: s.kind };
+    }
+  }
+  return null;
+}
+
 function pushDone(trip, events) {
   trip.finished = true;
   events.push({ type: 'done', title: '行程结束', body: '已到达目的地', speak: '已到达目的地' });
@@ -191,10 +235,12 @@ function updateTransit(trip, loc, settings, events) {
       remainDist: dArr,
       stageName: stage.name,
       stopCount: stops.length - 1,
+      nextTransfer: findNextTransfer(trip),
     };
 
     const threshold = settings.remindDistance || 500;
-    if (dArr < threshold && trip.remindedStage !== trip.stageIndex) {
+    // 已经贴到站台（<120m）就直接走到站逻辑，避免发出"还有 0 米"的提醒
+    if (dArr >= 120 && dArr < threshold && trip.remindedStage !== trip.stageIndex) {
       trip.remindedStage = trip.stageIndex;
       events.push({
         type: 'remind',
@@ -214,17 +260,11 @@ function updateTransit(trip, loc, settings, events) {
     }
 
     if (arrived) {
-      const next = trip.stages[trip.stageIndex + 1];
       trip.stageIndex++;
       trip.stageEnteredAt = Date.now();
-      events.push({
-        type: 'arrive',
-        title: '到站',
-        body: `已到达 ${arrival.name}`,
-        speak: next ? `已到达${arrival.name}` : `已到达${arrival.name}，行程结束`,
-        next,
-      });
-      if (!next) {
+      const ev = buildArriveEvent(trip, arrival.name);
+      events.push(ev);
+      if (!ev.next) {
         pushDone(trip, events);
         return events;
       }
@@ -297,17 +337,12 @@ export function tickTrip(trip, settings) {
       });
     }
     if (remainByTime <= 0) {
-      const next = trip.stages[trip.stageIndex + 1];
       trip.stageIndex++;
       trip.stageEnteredAt = Date.now();
-      events.push({
-        type: 'arrive',
-        title: '到站',
-        body: `已到达 ${arrival.name}（按运行时间估算）`,
-        speak: next ? `已到达${arrival.name}` : `已到达${arrival.name}，行程结束`,
-        next,
-      });
-      if (!next) pushDone(trip, events);
+      const ev = buildArriveEvent(trip, arrival.name);
+      ev.body = ev.body + '（按运行时间估算）';
+      events.push(ev);
+      if (!ev.next) pushDone(trip, events);
     }
   }
   return events;

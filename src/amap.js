@@ -93,8 +93,11 @@ export async function transitRoute(origin, destination, city, cityd) {
   });
   const transits = (data.route && data.route.transits) || [];
   return transits.map((t) => ({
-    cost: Number(t.cost && t.cost.duration) || 0, // 秒
-    fee: t.cost && t.cost.transit_fee != null ? Number(t.cost.transit_fee) : null,
+    cost: Number(t.duration) || 0, // 总耗时（秒）
+    fee:
+      t.cost !== undefined && t.cost !== null && t.cost !== ''
+        ? Number(t.cost)
+        : null, // 票价（元）
     distance: Number(t.distance) || 0,
     walkingDistance: Number(t.walking_distance) || 0,
     segments: t.segments || [],

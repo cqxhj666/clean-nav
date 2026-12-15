@@ -345,6 +345,15 @@ main {
   font-size: 14px;
 }
 
+.tag-transfer {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.prog-transfer {
+  color: var(--primary);
+}
+
 /* 行程视图 */
 .map {
   height: 38vh;
