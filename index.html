@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>CleanNav</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-name">CleanNav</span>
+          <span class="brand-sub">无广告导航</span>
+        </div>
+        <button id="btn-settings" class="icon-btn" aria-label="设置">设置</button>
+      </header>
+
+      <main id="main">
+        <section id="view-home" class="view">
+          <div class="card search-card">
+            <div class="field-row">
+              <span class="dot dot-origin"></span>
+              <input id="origin-input" placeholder="我的位置" readonly />
+            </div>
+            <div class="field-row">
+              <span class="dot dot-dest"></span>
+              <input id="dest-input" placeholder="搜索目的地" autocomplete="off" enterkeyhint="search" />
+              <button id="btn-clear-dest" class="text-btn" hidden>清空</button>
+            </div>
+            <div id="tips" class="tips" hidden></div>
+            <div class="mode-row" id="mode-row">
+              <button class="mode-btn active" data-mode="transit">公交</button>
+              <button class="mode-btn" data-mode="driving">驾车</button>
+              <button class="mode-btn" data-mode="walking">步行</button>
+            </div>
+            <button id="btn-search" class="primary-btn">查询路线</button>
+          </div>
+          <div id="home-status" class="status-line"></div>
+          <div id="results" class="results"></div>
+        </section>
+
+        <section id="view-trip" class="view" hidden>
+          <div id="map" class="map"></div>
+          <div class="trip-panel">
+            <button id="btn-back" class="text-btn back-btn">‹ 返回搜索</button>
+            <div id="trip-head" class="trip-head"></div>
+            <div id="trip-progress" class="trip-progress"></div>
+            <div id="trip-stages" class="trip-stages"></div>
+            <div class="trip-actions">
+              <button id="btn-start" class="primary-btn">开始行程</button>
+              <button id="btn-advance" class="ghost-btn" hidden>下一段</button>
+              <button id="btn-end" class="danger-btn" hidden>结束行程</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="sheet-mask" class="mask" hidden></div>
+      <div id="sheet" class="sheet" hidden>
+        <div class="sheet-handle"></div>
+        <h2>设置</h2>
+        <label class="field">
+          <span>高德 Web 服务 key（必填）</span>
+          <input id="set-webkey" type="text" placeholder="用于路线规划、搜索、逆地理" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>高德 JS API key（地图显示，可选）</span>
+          <input id="set-jskey" type="text" placeholder="Web端(JS API) 类型的 key" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>安全密钥 jscode（可选）</span>
+          <input id="set-secret" type="text" placeholder="与 JS API key 配对" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>城市（可选，如 北京 / 310000）</span>
+          <input id="set-city" type="text" placeholder="留空则用定位自动识别" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>到站提醒距离（米）</span>
+          <input id="set-dist" type="number" min="100" max="2000" step="50" />
+        </label>
+        <label class="switch-row">
+          <span>语音播报</span>
+          <input id="set-voice" type="checkbox" />
+        </label>
+        <div class="sheet-actions">
+          <button id="btn-sheet-cancel" class="ghost-btn">取消</button>
+          <button id="btn-sheet-save" class="primary-btn">保存</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" hidden></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

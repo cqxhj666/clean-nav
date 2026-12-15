@@ -1,0 +1,10 @@
+{
+  "appId": "com.cqxhj.cleannav",
+  "appName": "CleanNav",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "backgroundColor": "#f5f7fb"
+  }
+}
